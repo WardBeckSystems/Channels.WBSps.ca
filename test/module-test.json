@@ -1,0 +1,5 @@
+{
+  "views": [
+    {"view": "faders", "minModules": 1, "models": ["M470B"], "selectors": {".mf-banks": 3, ".mf-banks [data-bank-key]": 9}}
+  ]
+}

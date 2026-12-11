@@ -1,0 +1,5 @@
+/*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
+/* CHANNELS (M470B, channels.ts): the bank keys, one over the other, tall enough to read across a rack */
+.mf-banks .wbs-mod-grp { margin-top: 10px; }
+.mf-banks .wbs-keys { row-gap: 12px; }
+.mf-banks .wbs-key { min-height: 36px; font-size: 0.72rem; letter-spacing: 0.06em; }
