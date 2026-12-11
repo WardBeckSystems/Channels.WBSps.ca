@@ -20,7 +20,9 @@ export const bankLabel = (b: number): string => `${b * BANK + 1}-${Math.min((b +
 export const bankOf = (n: number): number => Math.floor((n - 1) / BANK);
 
 /** The CHANNELS module of bank `bank`, its key lit. */
-export function channelsHtml(bank: number): string {
+/** `views`: the rack's own view keys under the banks (the FADER ROUTE rack: ROUTE lit, EQ; user, 2026-12-10: "the top
+ *  row … then be buttons for routing, for eq") */
+export function channelsHtml(bank: number, views: { label: string; title: string; on: boolean; to: string }[] = []): string {
   return module({
     model: 'M470B',
     does: 'CHANNELS',
@@ -34,8 +36,21 @@ export function channelsHtml(bank: number): string {
         on: b === bank,
         attrs: { 'data-bank-key': b },
       })),
-    }],
+    }, ...(views.length ? [{
+      cols: 1,
+      keys: views.map((v) => ({ label: v.label, title: v.title, on: v.on, attrs: { 'data-rack-to': v.to } })),
+    }] : [])],
   });
+}
+
+/** A click on a CHANNELS view key: the rack it is on turns to that view, the same bank (true: handled). */
+export function viewKeyClick(e: Event, from: string, bank: number): boolean {
+  const k = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks [data-rack-to]');
+  if (!k) return false;
+  e.stopPropagation();
+  const to = k.dataset.rackTo!;
+  if (to !== from) window.dispatchEvent(new CustomEvent('xtm-rack-swap', { detail: { from, to, page: bank } }));
+  return true;
 }
 
 /** Bank the console: every rack showing FADER ROUTE or FADERS to bank `b` (the switcher listens). */
