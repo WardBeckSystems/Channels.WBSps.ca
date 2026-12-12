@@ -4,7 +4,10 @@
  * allows the user to bank over ... all on a module"). One stands at the right of each FADERS bank, in the room the
  * rack of ten leaves after its eight M470Fs: a latching key per bank, 1-8 · 9-16 · 17-24, lit = the bank it stands in
  * (if it glows it goes: the bank on screen). A key pressed banks the console: the switcher (src/app/lower-unit-switcher.ts,
- * 'xtm-console-bank') turns every rack showing FADER ROUTE or FADERS to that bank, so the routing stays over its faders.
+ * 'xtm-console-bank') turns every rack showing FADER ROUTE, FADERS or the CONSOLE EQ to that bank, so the routing stays
+ * over its faders. The FADER ROUTE and CONSOLE EQ racks carry the console's view keys under the banks (consoleViews),
+ * the EQ rack's after its eight equalizers (user, 2026-12-12: "when in console mode, I would like to see the channel and
+ * eq selectors with the EQ as well"); every one of them is drawn from here and banks the one console.
  */
 
 import { module } from '../../src/modules/wbs-module';
@@ -41,6 +44,25 @@ export function channelsHtml(bank: number, views: { label: string; title: string
       keys: views.map((v) => ({ label: v.label, title: v.title, on: v.on, attrs: { 'data-rack-to': v.to } })),
     }] : [])],
   });
+}
+
+/** a rack of the console's triangle: the routing, the equalizers, the faders */
+export type ConsoleView = 'fadersroute' | 'consoleeq' | 'faders';
+
+/** The console's view keys under the banks, the rack's own lit: ROUTE · EQ · FADER (user, 2026-12-10: "this is missing
+ *  the FADER in the M470B") */
+export const consoleViews = (on: ConsoleView) => ([
+  ['ROUTE', 'ROUTE: this rack, the bank routing (M470R)', 'fadersroute'],
+  ['EQ', 'EQ: this rack, the bank equalizers', 'consoleeq'],
+  ['FADER', 'FADER: this rack, the bank faders (M470F)', 'faders'],
+] as const).map(([label, title, to]) => ({ label, title, on: to === on, to }));
+
+/** A click on a CHANNELS module in the rack showing `from`: a bank key banks the console, a view key turns the rack
+ *  (true: handled) */
+export function channelsClick(e: Event, from: string): boolean {
+  if (bankClick(e)) return true;
+  const bk = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks')?.dataset.mfBank;
+  return bk !== undefined && viewKeyClick(e, from, +bk);
 }
 
 /** A click on a CHANNELS view key: the rack it is on turns to that view, the same bank (true: handled). */
