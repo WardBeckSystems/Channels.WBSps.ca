@@ -2,7 +2,7 @@
 /**
  * CHANNELS (M470B): the CONSOLE's bank keys on a module (user, 2026-12-10: "maybe a new module that says - Channels and
  * allows the user to bank over ... all on a module"). One stands at the right of each FADERS bank, in the room the
- * rack of ten leaves after its eight M470Fs: a latching key per bank, 1-8 · 9-16 · 17-24, lit = the bank it stands in
+ * rack of ten leaves after its eight M470Fs: a latching key per bank, 1-8 · 9-16 · 17-24 · 25-32 · 33-40 · 41-48 (25-48 since 2026-12-12), lit = the bank it stands in
  * (if it glows it goes: the bank on screen). A key pressed banks the console: the switcher (src/app/lower-unit-switcher.ts,
  * 'xtm-console-bank') turns every rack showing FADER ROUTE, FADERS or the CONSOLE EQ to that bank, so the routing stays
  * over its faders. The FADER ROUTE and CONSOLE EQ racks carry the console's view keys under the banks (consoleViews),
@@ -17,7 +17,7 @@ import { CHANNELS } from '../../Faders.WBSps.ca/web/faders';
 export const BANK = 8;
 /** the console's banks */
 export const BANKS = Math.ceil(CHANNELS / BANK);
-/** "1-8", "9-16", "17-24" */
+/** "1-8", "9-16" … "41-48" */
 export const bankLabel = (b: number): string => `${b * BANK + 1}-${Math.min((b + 1) * BANK, CHANNELS)}`;
 /** the bank channel n is in (0: 1-8) */
 export const bankOf = (n: number): number => Math.floor((n - 1) / BANK);
