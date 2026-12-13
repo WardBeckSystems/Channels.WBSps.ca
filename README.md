@@ -1,25 +1,44 @@
-# Channels.WBSps.ca
+# CHANNELS (M470B): the bank keys of the console
 
-**CHANNELS** (M470B) of the Ward-Beck XTM: the CONSOLE's bank keys on a module. One stands at the right of each FADERS
-bank, in the room a rack of ten leaves after its eight M470F faders: a latching key per bank, **1-8 · 9-16 · 17-24**,
-lit = the bank it stands in (if it glows it goes). A key pressed banks the console: every rack showing FADER ROUTE,
-FADERS or the CONSOLE EQ turns to that bank, so the routing always stands over its own faders. The FADER ROUTE and
-CONSOLE EQ racks' CHANNELS modules carry the view keys **ROUTE · EQ · FADER** under the banks, the rack's own lit; the
-EQ rack's stands after its eight equalizers, in the same place as in the FADER ROUTE rack.
+Channels.WBSps.ca holds the CHANNELS module (M470B) of the Ward-Beck XTM. The module banks the CONSOLE.
 
-## Layout
+- The XTM shows it at the right of each FADERS bank, in the space that the rack of ten has after its eight M470F
+  faders. The FADER ROUTE and CONSOLE EQ racks show it too.
+- It has no Tap code. Banking changes only what the screen shows. Nothing goes to the Tap.
+- The user asked for it (user, 2026-12-10: "maybe a new module that says - Channels and allows the user to bank over
+  ... all on a module").
 
-| | |
+## Controls
+
+| Control | What it does |
 |---|---|
-| `web/channels.ts` | the module (`channelsHtml(bank, views)`), the view keys (`consoleViews`), its click (`channelsClick`: `bankClick` + `viewKeyClick`) and `bankTo(bank)`, which sends `xtm-console-bank` |
-| `web/channels.css` | the bank keys' size on the module |
+| Bank keys | One latching key for each bank: **1-8 · 9-16 · 17-24 · 25-32 · 33-40 · 41-48** (25-48 since 2026-12-12). The key of the bank on the screen is lit. A key turns each rack that shows FADER ROUTE, FADERS or the CONSOLE EQ to that bank. Thus the routing stays above its faders. |
+| ROUTE · EQ · FADER | The view keys, only on the FADER ROUTE and CONSOLE EQ racks, below the bank keys. The key of the rack is lit. A key turns the rack to that view, at the same bank. |
 
-Mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `Channels.WBSps.ca/`; drawn by the FADERS
-and FADER ROUTE racks ([Faders.WBSps.ca](https://github.com/WardBeckSystems/Faders.WBSps.ca), `web/index.ts`) and the
-CONSOLE EQ rack (`web/console-inserts.ts`, an InsertFace's `after`); the XTM's footer
-switcher (`src/app/lower-unit-switcher.ts`) does the banking and shows the same banks as keys on the bar while FADER
-ROUTE and FADERS are stacked. No Tap code of its own: banking is what the screen shows, nothing is sent.
+The footer switcher (`src/app/lower-unit-switcher.ts` in the XTM) does the banking. While FADER ROUTE and FADERS are
+stacked, the footer bar shows the same banks as keys.
 
-Test procedure and link check: [TEST.md](TEST.md).
+## Events
 
-Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+| Event | Sent by | Contents |
+|---|---|---|
+| `xtm-console-bank` | `bankTo(b)`: a bank key | `{bank}` (0 … 5) |
+| `xtm-rack-swap` | a view key | `{from, to, page}`: the view of the rack, the new view, the bank |
+
+## Files
+
+| File | Job |
+|---|---|
+| `web/channels.ts` | The module (`channelsHtml(bank, views)`), the view keys (`consoleViews`), the click (`channelsClick`: `bankClick` + `viewKeyClick`) and `bankTo(bank)` |
+| `web/channels.css` | The size of the bank keys on the module |
+| `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
+
+The XTM mounts this repo as `Channels.WBSps.ca/`. The FADERS and FADER ROUTE racks
+([Faders.WBSps.ca](https://github.com/WardBeckSystems/Faders.WBSps.ca), `web/index.ts`) and the CONSOLE EQ rack
+(`web/console-inserts.ts`) draw the module through the XTM shell (`src/modules/channels-bank.ts`). This repo gets the
+number of channels through the shell (`src/modules/console-size.ts`), not from Faders.WBSps.ca.
+
+## Licence
+
+Licensed under the Apache License 2.0 (see LICENSE and NOTICE). © 2016 Tony Kuzub, contributor and maintainer.
+Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
