@@ -7,6 +7,7 @@ Channels.WBSps.ca holds the CHANNELS module (M470B) of the Ward-Beck XTM. The mo
 - It has no Tap code. Banking changes only what the screen shows. Nothing goes to the Tap.
 - The user asked for it (user, 2026-12-10: "maybe a new module that says - Channels and allows the user to bank over
   ... all on a module").
+- A wide rack (2026-12-14: "fill it with the others") holds banksPerRow(across) banks a row: their strips, one blank plate (GAP_HTML), then one CHANNELS module for the row; its screen shows the row's channels (1-24) and BACK / NEXT step by rows.
 
 ## Controls
 

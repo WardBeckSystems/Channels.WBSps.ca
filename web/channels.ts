@@ -48,20 +48,29 @@ function setBankName(b: number, name: string): void {
   try { if (Object.keys(all).length) localStorage.setItem(NAMES_KEY, JSON.stringify(all)); else localStorage.removeItem(NAMES_KEY); } catch { /* private window */ }
 }
 
-/** The banks as a ring: each its channels on the screen's first row, the user's name on the second. Why: the M470B screen and its list. */
-const bankOpts = (): StepOpt[] => Array.from({ length: BANKS }, (_, b): StepOpt => [String(b), bankKeyLabel(b), `CHANNELS ${bankLabel(b)}: both console racks to this bank`, [bankLabel(b), bankName(b)]]);
+/** Gives the label of `per` banks from bank `b`: "1-24" (one bank: bankLabel). Why: a wide rack holds more banks than one. */
+export const banksLabel = (b: number, per = 1): string => `${b * BANK + 1}-${Math.min((b + per) * BANK, CHANNELS)}`;
+/**
+ * The banks as a ring: each its channels on the screen's first row, the user's name on the second. A wide rack holds
+ * `per` banks a row (user, 2026-12-14: "fill it with the others"): the ring then steps by rows, 1-24 · 25-48 …
+ * Why: the M470B screen and its list.
+ */
+const bankOpts = (per = 1): StepOpt[] => Array.from({ length: Math.ceil(BANKS / per) }, (_, i): StepOpt => {
+  const b = i * per, l = banksLabel(b, per);
+  return [String(b), bankName(b) ? `${l} ${bankName(b)}` : l, `CHANNELS ${l}: the console racks to these channels`, [l, bankName(b)]];
+});
 /** The data attribute of a BACK / NEXT key that goes to bank `v` (bankClick reads it). */
 const ringAttrs = (v: string) => ({ 'bank-key': v });
 /** The painted ring of each bank, by bank and names. Why: the racks ask for the module at each build; the dots are drawn once. */
 const ringCache = new Map<string, string>();
 /** Gives the HTML of the bank ring of the module of bank `bank`: the screen painted, BACK / NEXT pointed at its neighbours. */
-function ringHtml(bank: number): string {
-  const id = `${bank}|${localStorage.getItem(NAMES_KEY) ?? ''}`;
+function ringHtml(bank: number, per = 1): string {
+  const id = `${bank}|${per}|${localStorage.getItem(NAMES_KEY) ?? ''}`;
   let h = ringCache.get(id);
   if (h === undefined) {
     const d = document.createElement('div');
-    d.innerHTML = stepHtml('BANK', 'bank', `CHANNELS: bank ${bankLabel(bank)}`);
-    paintStep(d.firstElementChild!, bankOpts(), String(bank), ringAttrs);
+    d.innerHTML = stepHtml('BANK', 'bank', `CHANNELS: ${banksLabel(bank, per)}`);
+    paintStep(d.firstElementChild!, bankOpts(per), String(bank), ringAttrs);
     h = d.innerHTML;
     if (ringCache.size > 256) ringCache.clear();
     ringCache.set(id, h);
@@ -99,7 +108,8 @@ function renameOnDblClick(e: MouseEvent): void {
     document.querySelectorAll<HTMLElement>('.mf-banks[data-mf-bank] .dm-step').forEach((g) => {
       const s = g.querySelector<HTMLElement>('.dm-step-scr');
       if (s) delete s.dataset.dm;
-      paintStep(g, bankOpts(), g.closest<HTMLElement>('.mf-banks')!.dataset.mfBank!, ringAttrs);
+      const m = g.closest<HTMLElement>('.mf-banks')!;
+      paintStep(g, bankOpts(+(m.dataset.mfPer || 1)), m.dataset.mfBank!, ringAttrs);
     });
     window.dispatchEvent(new CustomEvent('xtm-bank-names'));
   };
@@ -108,6 +118,15 @@ function renameOnDblClick(e: MouseEvent): void {
   box.focus();
 }
 if (typeof document !== 'undefined') document.addEventListener('dblclick', renameOnDblClick, true);
+
+/**
+ * Gives the banks that one row of a rack `across` modules wide holds: its strips, one blank, then the CHANNELS module
+ * (user, 2026-12-14: "fill it with the others", "the grouping modules should follow with a space between"). A rack of
+ * ten: one bank (8 + 1 + 1).
+ */
+export const banksPerRow = (across: number): number => Math.max(1, Math.min(BANKS, Math.floor((across - 2) / BANK)));
+/** The blank between a row's strips and its CHANNELS module: a plate the size of one module (not a rack-ratio blank). */
+export const GAP_HTML = '<div class="wbs-mod rack-gap" aria-hidden="true"><div class="wbs-mod-top"><span></span><i class="wbs-screw"></i><span></span></div></div>';
 
 /** Gives the bank of channel `n` (0: 1-8). Why: the faders and the EQ racks find the bank of a channel. */
 export const bankOf = (n: number): number => Math.floor((n - 1) / BANK);
@@ -120,13 +139,13 @@ export const bankOf = (n: number): number => Math.floor((n - 1) / BANK);
  *
  * Why: the FADERS, FADER ROUTE and CONSOLE EQ racks each draw this module beside their bank.
  */
-export function channelsHtml(bank: number, views: { label: string; title: string; on: boolean; to: string }[] = []): string {
+export function channelsHtml(bank: number, views: { label: string; title: string; on: boolean; to: string }[] = [], per = 1): string {
   return module({
     model: 'M470B',
     does: 'CHANNELS',
     cls: 'mf-banks',
-    attrs: { 'data-mf-bank': bank, 'aria-label': `CHANNELS: bank ${bankLabel(bank)}` },
-    body: ringHtml(bank),
+    attrs: { 'data-mf-bank': bank, ...(per > 1 ? { 'data-mf-per': per } : {}), 'aria-label': `CHANNELS: ${banksLabel(bank, per)}` },
+    body: ringHtml(bank, per),
     groups: [...(views.length ? [{
       cols: 1,
       keys: views.map((v) => ({ label: v.label, title: v.title, on: v.on, attrs: { 'data-rack-to': v.to } })),
@@ -156,7 +175,8 @@ export const consoleViews = (on: ConsoleView) => ([
  */
 export function channelsClick(e: Event, from: string): boolean {
   // the bank screen: the list of the 16 banks; a pick goes through NEXT (bankClick)
-  if ((e.target as Element).closest('.mf-banks .dm-step-scr') && stepScreenClick(e, () => bankOpts(), (_g, v) => ringAttrs(v))) return true;
+  const per = +((e.target as Element).closest<HTMLElement>('.mf-banks')?.dataset.mfPer || 1);
+  if ((e.target as Element).closest('.mf-banks .dm-step-scr') && stepScreenClick(e, () => bankOpts(per), (_g, v) => ringAttrs(v))) return true;
   if (bankClick(e)) return true;
   const bk = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks')?.dataset.mfBank;
   return bk !== undefined && viewKeyClick(e, from, +bk);
