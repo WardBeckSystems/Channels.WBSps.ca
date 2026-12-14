@@ -27,6 +27,56 @@ export const BANK = 8;
 export const BANKS = Math.ceil(CHANNELS / BANK);
 /** Gives the label of bank `b`: "1-8", "9-16" … "41-48". Why: the keys and the footer bar show this label. */
 export const bankLabel = (b: number): string => `${b * BANK + 1}-${Math.min((b + 1) * BANK, CHANNELS)}`;
+/** The localStorage key of the user's bank names: { "<bank>": "NAME" } (so in the whole-console .WBS too). */
+const NAMES_KEY = 'xtm.banks.names';
+/** Reads the user's bank names. */
+function bankNames(): Record<string, string> {
+  try { const v = JSON.parse(localStorage.getItem(NAMES_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+/** Gives the user's name of bank `b` ("" for none). */
+export const bankName = (b: number): string => bankNames()[String(b)] ?? '';
+/** Gives the key label of bank `b`: its channels, then the user's name after them ("9-16 DRUMS"). */
+export const bankKeyLabel = (b: number): string => { const n = bankName(b); return n ? `${bankLabel(b)} ${n}` : bankLabel(b); };
+/** Sets the user's name of bank `b` ("" takes it off). */
+function setBankName(b: number, name: string): void {
+  const all = bankNames();
+  const v = name.trim().toUpperCase().slice(0, 12);
+  if (v) all[String(b)] = v; else delete all[String(b)];
+  try { if (Object.keys(all).length) localStorage.setItem(NAMES_KEY, JSON.stringify(all)); else localStorage.removeItem(NAMES_KEY); } catch { /* private window */ }
+}
+
+/**
+ * Double-click a bank key: rename the bank in place; the channels stay in front of the name (user, 2026-12-14: "double
+ * clicking one of these should start renaming it and putting the channels pre-pended to the user edit"). Enter or
+ * leaving keeps it, Esc gives up, an empty name takes it off. Every CHANNELS module shows it at once.
+ */
+function renameOnDblClick(e: MouseEvent): void {
+  const k = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks [data-bank-key]');
+  if (!k || k.querySelector('input')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const b = +k.dataset.bankKey!;
+  const was = k.innerHTML;
+  k.innerHTML = `<span class="mf-bank-ch">${bankLabel(b)}</span> <input class="mf-bank-edit" maxlength="12" spellcheck="false" aria-label="Name of bank ${bankLabel(b)}">`;
+  const box = k.querySelector<HTMLInputElement>('input')!;
+  box.value = bankName(b);
+  box.addEventListener('click', (x) => x.stopPropagation());
+  box.addEventListener('dblclick', (x) => x.stopPropagation());
+  let done = false;
+  const end = (keep: boolean) => {
+    if (done) return;
+    done = true;
+    if (keep) setBankName(b, box.value);
+    k.innerHTML = was;
+    document.querySelectorAll<HTMLElement>(`.mf-banks [data-bank-key="${b}"]`).forEach((x) => { const t = x.querySelector('span') ?? x; t.textContent = bankKeyLabel(b); });
+    window.dispatchEvent(new CustomEvent('xtm-bank-names'));
+  };
+  box.addEventListener('keydown', (x) => { x.stopPropagation(); if (x.key === 'Enter') end(true); else if (x.key === 'Escape') end(false); });
+  box.addEventListener('blur', () => end(true));
+  box.focus();
+}
+if (typeof document !== 'undefined') document.addEventListener('dblclick', renameOnDblClick, true);
+
 /** Gives the bank of channel `n` (0: 1-8). Why: the faders and the EQ racks find the bank of a channel. */
 export const bankOf = (n: number): number => Math.floor((n - 1) / BANK);
 
@@ -47,7 +97,7 @@ export function channelsHtml(bank: number, views: { label: string; title: string
     groups: [{
       cols: 1,
       keys: Array.from({ length: BANKS }, (_, b) => ({
-        label: bankLabel(b),
+        label: bankKeyLabel(b),
         title: `CHANNELS ${bankLabel(b)}: both console racks to this bank`,
         on: b === bank,
         attrs: { 'data-bank-key': b },
