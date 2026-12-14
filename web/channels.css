@@ -3,3 +3,7 @@
 .mf-banks .wbs-mod-grp { margin-top: 10px; }
 .mf-banks .wbs-keys { row-gap: 12px; }
 .mf-banks .wbs-key { min-height: 36px; font-size: 0.72rem; letter-spacing: 0.06em; }
+/* The BANK ring (dot-step.ts .dm-step): the screen, then BACK / NEXT side by side. A double-click on the screen names the bank in it. */
+.mf-banks .dm-step .dm-step-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mf-banks .dm-step-scr.mf-bank-naming { display: flex; align-items: center; gap: 3px; padding: 2px; color: #ff3b2f; font: 700 0.7rem/1 monospace; }
+.mf-banks .dm-step-scr .mf-bank-edit { width: 100%; min-width: 0; font: inherit; text-transform: uppercase; background: #060606; color: #ff3b2f; border: 1px solid #000; padding: 0 2px; }
