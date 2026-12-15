@@ -146,11 +146,28 @@ export function channelsHtml(bank: number, views: { label: string; title: string
     cls: 'mf-banks',
     attrs: { 'data-mf-bank': bank, ...(per > 1 ? { 'data-mf-per': per } : {}), 'aria-label': `CHANNELS: ${banksLabel(bank, per)}` },
     body: ringHtml(bank, per),
-    groups: [...(views.length ? [{
+    groups: [bankKeys(bank, per), ...(views.length ? [{
       cols: 1,
       keys: views.map((v) => ({ label: v.label, title: v.title, on: v.on, attrs: { 'data-rack-to': v.to } })),
     }] : [])],
   });
+}
+
+/**
+ * Gives the bank keys under the ring: one latching key for each stop of the ring ("1-8" … "121-128", or "1-24" … on a
+ * wide rack), two a row, the module's own bank lit. A click banks the console as NEXT does (`data-bank-key`).
+ * Why: the user missed them when the ring came (user, 2026-12-14: "i miss the buttons per grouping bank"); the ring
+ * stays for the names and BACK / NEXT.
+ */
+function bankKeys(bank: number, per = 1) {
+  const n = Math.ceil(BANKS / per);
+  return {
+    cols: 2,
+    keys: Array.from({ length: n }, (_, i) => {
+      const b = i * per, l = banksLabel(b, per), name = bankName(b);
+      return { label: l, title: `CHANNELS ${l}${name ? ` ${name}` : ''}: the console racks to these channels`, on: b === bank, cls: 'mf-bank-key', attrs: { 'bank-key': String(b) } };
+    }),
+  };
 }
 
 /** One rack of the console: the routing, the equalizers or the faders. Why: the view keys turn a rack to one of these. */
