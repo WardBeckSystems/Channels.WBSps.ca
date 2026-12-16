@@ -57,7 +57,7 @@ export const banksLabel = (b: number, per = 1): string => `${b * BANK + 1}-${Mat
  */
 const bankOpts = (per = 1): StepOpt[] => Array.from({ length: Math.ceil(BANKS / per) }, (_, i): StepOpt => {
   const b = i * per, l = banksLabel(b, per);
-  return [String(b), bankName(b) ? `${l} ${bankName(b)}` : l, `CHANNELS ${l}: the console racks to these channels`, [l, bankName(b)]];
+  return [String(b), bankName(b) ? `${l} ${bankName(b)}` : l, `CHANNELS ${l}: the console buckets to these channels`, [l, bankName(b)]];
 });
 /** The data attribute of a BACK / NEXT key that goes to bank `v` (bankClick reads it). */
 const ringAttrs = (v: string) => ({ 'bank-key': v });
@@ -165,7 +165,7 @@ function bankKeys(bank: number, per = 1) {
     cols: 2,
     keys: Array.from({ length: n }, (_, i) => {
       const b = i * per, l = banksLabel(b, per), name = bankName(b);
-      return { label: l, title: `CHANNELS ${l}${name ? ` ${name}` : ''}: the console racks to these channels`, on: b === bank, cls: 'mf-bank-key', attrs: { 'bank-key': String(b) } };
+      return { label: l, title: `CHANNELS ${l}${name ? ` ${name}` : ''}: the console buckets to these channels`, on: b === bank, cls: 'mf-bank-key', attrs: { 'bank-key': String(b) } };
     }),
   };
 }
@@ -179,9 +179,9 @@ export type ConsoleView = 'fadersroute' | 'consoleeq' | 'faders';
  * Why: the user asked for the FADER key (user, 2026-12-10: "this is missing the FADER in the M470B").
  */
 export const consoleViews = (on: ConsoleView) => ([
-  ['ROUTE', 'ROUTE: this rack, the bank routing (M470R)', 'fadersroute'],
-  ['EQ', 'EQ: this rack, the bank equalizers', 'consoleeq'],
-  ['FADER', 'FADER: this rack, the bank faders (M470F)', 'faders'],
+  ['ROUTE', 'ROUTE: this bucket, the bank routing (M470R)', 'fadersroute'],
+  ['EQ', 'EQ: this bucket, the bank equalizers', 'consoleeq'],
+  ['FADER', 'FADER: this bucket, the bank faders (M470F)', 'faders'],
 ] as const).map(([label, title, to]) => ({ label, title, on: to === on, to }));
 
 /**

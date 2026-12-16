@@ -21,16 +21,16 @@ the scratch folder.
 
 ## Test by hand
 
-Open the XTM in a window that is large enough for two racks (quadrants, or the APK.audio theme).
+Open the XTM in a window that is large enough for two buckets (quadrants, or the APK.audio theme).
 
-1. Put FADERS in one rack and FADER ROUTE in the other. Make sure that both show the same bank (channels 1-8), and
+1. Put FADERS in one bucket and FADER ROUTE in the other. Make sure that both show the same bank (channels 1-8), and
    that the footer bar shows the bank keys with 1-8 lit.
-2. Push 9-16 on the CHANNELS module. Make sure that both racks turn to channels 9-16, and that 9-16 is lit on the
+2. Push 9-16 on the CHANNELS module. Make sure that both buckets turn to channels 9-16, and that 9-16 is lit on the
    module and on the bar.
-3. Push 17-24 on the bar. Make sure that both racks turn to channels 17-24.
-4. Select FADER ROUTE 2 in one rack (the CONSOLE drop-up, Shift + click for the second rack, or a side panel). Make
-   sure that the other rack goes to FADERS 2.
-5. Make the window small (one rack only). Make sure that the CHANNELS keys still bank the FADERS rack, and that the
+3. Push 17-24 on the bar. Make sure that both buckets turn to channels 17-24.
+4. Select FADER ROUTE 2 in one bucket (the CONSOLE drop-up, Shift + click for the second bucket, or a side panel). Make
+   sure that the other bucket goes to FADERS 2.
+5. Make the window small (one bucket only). Make sure that the CHANNELS keys still bank the FADERS bucket, and that the
    bar shows no bank keys.
 
 Last test by hand: not recorded.
