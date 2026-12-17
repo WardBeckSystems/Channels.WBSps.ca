@@ -1,0 +1,22 @@
+{
+  "modules": [
+    {
+      "model": "M470B",
+      "name": "Channels Module",
+      "does": "THE BANK KEYS OF THE CONSOLE",
+      "view": "faders",
+      "archive": null,
+      "from": "M470",
+      "core": { "repo": "WardBeckSystems/Channels.WBSps.ca", "path": "web", "crate": null },
+      "engine": null,
+      "io": { "in": "none", "out": "none" },
+      "guide": [
+        "PUSH 9-16 to see those channels.",
+        "PUSH NEXT or BACK for the next bank.",
+        "PUSH the screen to see all banks.",
+        "DOUBLE-CLICK the screen to name the bank.",
+        "WATCH the faders change to that bank."
+      ]
+    }
+  ]
+}
