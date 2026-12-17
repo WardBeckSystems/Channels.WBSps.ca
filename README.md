@@ -3,7 +3,7 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M470B Channels Module** | THE BANK KEYS OF THE CONSOLE | [#faders](https://xtm.wbsps.ca/#faders) | new; from [M470](https://github.com/WardBeckSystems/MODULES.INPUT-PRE-AMPS.M470-Input-Module) | [web](https://github.com/WardBeckSystems/Channels.WBSps.ca/tree/main/web) |
+| **M470B Channels Module** | THE BANK KEYS OF THE CONSOLE | [#faders](https://xtm.wbsps.ca/#faders) | new; from [M470](https://github.com/WardBeckSystems/MODULES.INPUT-PRE-AMPS.M470-Input-Module) | [web](https://github.com/WardBeckSystems/M470B-Channels.WBSps.ca/tree/main/web) |
 <!-- /made:top -->
 
 Channels.WBSps.ca holds the CHANNELS module (M470B) of the Ward-Beck XTM. The module banks the CONSOLE.
@@ -174,7 +174,7 @@ node tools/module-test.mjs Channels.WBSps.ca
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
 
 The XTM mounts this repo as `Channels.WBSps.ca/`. The FADERS and FADER ROUTE buckets
-([Faders.WBSps.ca](https://github.com/WardBeckSystems/Faders.WBSps.ca), `web/index.ts`) and the CONSOLE EQ bucket
+([Faders.WBSps.ca](https://github.com/WardBeckSystems/M470F-Faders.WBSps.ca), `web/index.ts`) and the CONSOLE EQ bucket
 (`web/console-inserts.ts`) draw the module through the XTM shell (`src/modules/channels-bank.ts`). This repo gets the
 number of channels through the shell (`src/modules/console-size.ts`), not from Faders.WBSps.ca.
 

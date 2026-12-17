@@ -7,7 +7,7 @@
       "view": "faders",
       "archive": null,
       "from": "M470",
-      "core": { "repo": "WardBeckSystems/Channels.WBSps.ca", "path": "web", "crate": null },
+      "core": { "repo": "WardBeckSystems/M470B-Channels.WBSps.ca", "path": "web", "crate": null },
       "engine": null,
       "io": { "in": "none", "out": "none" },
       "guide": [
