@@ -12,7 +12,6 @@
       "io": { "in": "none", "out": "none" },
       "guide": [
         "PUSH 9-16 to see those channels.",
-        "PUSH NEXT or BACK for the next bank.",
         "PUSH the screen to see all banks.",
         "PUSH it twice, fast, to name the bank.",
         "WATCH the faders change to that bank."
