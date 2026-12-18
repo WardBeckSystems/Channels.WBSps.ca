@@ -6,7 +6,9 @@
  * over ... all on a module"). One CHANNELS module stands at the right of each FADERS bank, in the space that the rack
  * of ten has after its eight M470F faders.
  *
- * - The banks are a ring on a red two-row screen with BACK / NEXT (dot-step.ts; user, 2026-12-13: "Make the console
+ * - The banks are sixteen dot-matrix buttons under BANK, two a row, nothing else (user, 2026-12-17: "i would like to
+ *   see just 16 dot matrixes as buttons", "no next and back", "BANK BOOM"): the module's own bank lit green, the others
+ *   red; a press banks the console; a double-click names the bank. Before: a ring on a red two-row screen with BACK / NEXT (dot-step.ts; user, 2026-12-13: "Make the console
  *   128 channels wide", 16 banks: 1-8 … 121-128). The screen shows the module's own bank and its name; a click on it
  *   gives the whole list, a pick banks the console. Before 2026-12-14 it was one latching key per bank (six).
  * - A key banks the console. The switcher (src/app/lower-unit-switcher.ts, 'xtm-console-bank') turns each rack that
@@ -21,8 +23,7 @@
 
 import { module } from '../../src/modules/wbs-module';
 import { CHANNELS } from '../../src/modules/console-size';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
-import { closeDotMenu } from '../../src/views/xtm/lib/dot-select';
+import { dotName } from '../../src/views/xtm/lib/dot-name';
 
 /** The number of channels in a bank: one rack of eight. Why: the banks, the racks and the switcher count in eights. */
 export const BANK = 8;
@@ -51,65 +52,31 @@ function setBankName(b: number, name: string): void {
 /** Gives the label of `per` banks from bank `b`: "1-24" (one bank: bankLabel). Why: a wide rack holds more banks than one. */
 export const banksLabel = (b: number, per = 1): string => `${b * BANK + 1}-${Math.min((b + per) * BANK, CHANNELS)}`;
 /**
- * The banks as a ring: each its channels on the screen's first row, the user's name on the second. A wide rack holds
- * `per` banks a row (user, 2026-12-14: "fill it with the others"): the ring then steps by rows, 1-24 · 25-48 …
- * Why: the M470B screen and its list.
- */
-const bankOpts = (per = 1): StepOpt[] => Array.from({ length: Math.ceil(BANKS / per) }, (_, i): StepOpt => {
-  const b = i * per, l = banksLabel(b, per);
-  return [String(b), bankName(b) ? `${l} ${bankName(b)}` : l, `CHANNELS ${l}: the console buckets to these channels`, [l, bankName(b)]];
-});
-/** The data attribute of a BACK / NEXT key that goes to bank `v` (bankClick reads it). */
-const ringAttrs = (v: string) => ({ 'bank-key': v });
-/** The painted ring of each bank, by bank and names. Why: the racks ask for the module at each build; the dots are drawn once. */
-const ringCache = new Map<string, string>();
-/** Gives the HTML of the bank ring of the module of bank `bank`: the screen painted, BACK / NEXT pointed at its neighbours. */
-function ringHtml(bank: number, per = 1): string {
-  const id = `${bank}|${per}|${localStorage.getItem(NAMES_KEY) ?? ''}`;
-  let h = ringCache.get(id);
-  if (h === undefined) {
-    const d = document.createElement('div');
-    d.innerHTML = stepHtml('BANK', 'bank', `CHANNELS: ${banksLabel(bank, per)}`);
-    paintStep(d.firstElementChild!, bankOpts(per), String(bank), ringAttrs);
-    h = d.innerHTML;
-    if (ringCache.size > 256) ringCache.clear();
-    ringCache.set(id, h);
-  }
-  return h;
-}
-
-/**
- * Double-click the bank screen: rename the bank in place; the channels stay in front of the name (user, 2026-12-14: "double
- * clicking one of these should start renaming it and putting the channels pre-pended to the user edit"). Enter or
+ * Double-click a bank button: rename the bank in place (user, 2026-12-14: "double clicking one of these should start
+ * renaming it"). Enter or
  * leaving keeps it, Esc gives up, an empty name takes it off. Every CHANNELS module shows it at once.
  */
 function renameOnDblClick(e: MouseEvent): void {
-  const k = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks .dm-step-scr');
+  const k = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks .mf-bank-dm');
   if (!k || k.querySelector('input')) return;
   e.preventDefault();
   e.stopPropagation();
-  closeDotMenu(); // the two clicks before the double-click opened and closed the list
-  const b = +k.closest<HTMLElement>('.mf-banks')!.dataset.mfBank!;
+  const b = +k.dataset.bankKey!;
   const was = k.innerHTML;
-  k.classList.add('mf-bank-naming');
-  k.innerHTML = `<span class="mf-bank-ch">${bankLabel(b)}</span> <input class="mf-bank-edit" maxlength="12" spellcheck="false" aria-label="Name of bank ${bankLabel(b)}">`;
+  k.innerHTML = `<input class="mf-bank-edit" maxlength="12" spellcheck="false" aria-label="Name of bank ${bankLabel(b)}">`;
   const box = k.querySelector<HTMLInputElement>('input')!;
   box.value = bankName(b);
-  box.addEventListener('click', (x) => x.stopPropagation());
-  box.addEventListener('dblclick', (x) => x.stopPropagation());
+  for (const t of ['click', 'dblclick', 'pointerdown'] as const) box.addEventListener(t, (x) => x.stopPropagation());
   let done = false;
   const end = (keep: boolean) => {
     if (done) return;
     done = true;
     if (keep) setBankName(b, box.value);
     k.innerHTML = was;
-    k.classList.remove('mf-bank-naming');
-    // every M470B screen at once (the module of bank b shows the name; the others' lists and key titles have it)
-    document.querySelectorAll<HTMLElement>('.mf-banks[data-mf-bank] .dm-step').forEach((g) => {
-      const s = g.querySelector<HTMLElement>('.dm-step-scr');
-      if (s) delete s.dataset.dm;
-      const m = g.closest<HTMLElement>('.mf-banks')!;
-      paintStep(g, bankOpts(+(m.dataset.mfPer || 1)), m.dataset.mfBank!, ringAttrs);
+    // every M470B at once
+    document.querySelectorAll<HTMLElement>('.mf-banks .mf-bank-dm').forEach((x) => {
+      const m = x.closest<HTMLElement>('.mf-banks')!;
+      x.outerHTML = bankDot(+x.dataset.bankKey!, +m.dataset.mfBank!, +(m.dataset.mfPer || 1));
     });
     window.dispatchEvent(new CustomEvent('xtm-bank-names'));
   };
@@ -145,30 +112,27 @@ export function channelsHtml(bank: number, views: { label: string; title: string
     does: 'CHANNELS',
     cls: 'mf-banks',
     attrs: { 'data-mf-bank': bank, ...(per > 1 ? { 'data-mf-per': per } : {}), 'aria-label': `CHANNELS: ${banksLabel(bank, per)}` },
-    body: ringHtml(bank, per),
-    groups: [bankKeys(bank, per), ...(views.length ? [{
+    body: bankDots(bank, per),
+    groups: [...(views.length ? [{
       cols: 1,
       keys: views.map((v) => ({ label: v.label, title: v.title, on: v.on, attrs: { 'data-rack-to': v.to } })),
     }] : [])],
   });
 }
 
+/** The columns of a bank's dot screen: "121-128" (or the bank's name, its first seven letters). */
+const DOT_COLS = 7;
 /**
- * Gives the bank keys under the ring: one latching key for each stop of the ring ("1-8" … "121-128", or "1-24" … on a
- * wide rack), two a row, the module's own bank lit. A click banks the console as NEXT does (`data-bank-key`).
- * Why: the user missed them when the ring came (user, 2026-12-14: "i miss the buttons per grouping bank"); the ring
- * stays for the names and BACK / NEXT.
+ * Gives the dot-matrix button of bank `b`: its channels, or its name when it has one; green when it is the module's own
+ * bank (`bank`), red otherwise. A press banks the console (`data-bank-key`, bankClick).
  */
-function bankKeys(bank: number, per = 1) {
-  const n = Math.ceil(BANKS / per);
-  return {
-    cols: 2,
-    keys: Array.from({ length: n }, (_, i) => {
-      const b = i * per, l = banksLabel(b, per), name = bankName(b);
-      return { label: l, title: `CHANNELS ${l}${name ? ` ${name}` : ''}: the console buckets to these channels`, on: b === bank, cls: 'mf-bank-key', attrs: { 'bank-key': String(b) } };
-    }),
-  };
+function bankDot(b: number, bank: number, per = 1): string {
+  const l = banksLabel(b, per), name = bankName(b), on = b === bank;
+  return `<button type="button" class="mf-bank-dm${on ? ' on' : ''}" data-bank-key="${b}" aria-pressed="${on}" title="CHANNELS ${l}${name ? ` ${name}` : ''}: the console buckets to these channels (double-click: name it)">${dotName(name || l, DOT_COLS, '', on ? 'green' : 'red')}</button>`;
 }
+/** Gives BANK and the sixteen bank buttons (`per` banks each on a wide rack), two a row. */
+const bankDots = (bank: number, per = 1): string =>
+  `<div class="wbs-mod-grp mf-bank-grp" data-title="BANK" role="group" aria-label="BANK"><div class="mf-bank-dots">${Array.from({ length: Math.ceil(BANKS / per) }, (_, i) => bankDot(i * per, bank, per)).join('')}</div></div>`;
 
 /** One rack of the console: the routing, the equalizers or the faders. Why: the view keys turn a rack to one of these. */
 export type ConsoleView = 'fadersroute' | 'consoleeq' | 'faders';
@@ -191,9 +155,6 @@ export const consoleViews = (on: ConsoleView) => ([
  * Why: the FADER ROUTE and CONSOLE EQ racks use the same click handler.
  */
 export function channelsClick(e: Event, from: string): boolean {
-  // the bank screen: the list of the 16 banks; a pick goes through NEXT (bankClick)
-  const per = +((e.target as Element).closest<HTMLElement>('.mf-banks')?.dataset.mfPer || 1);
-  if ((e.target as Element).closest('.mf-banks .dm-step-scr') && stepScreenClick(e, () => bankOpts(per), (_g, v) => ringAttrs(v))) return true;
   if (bankClick(e)) return true;
   const bk = (e.target as HTMLElement).closest<HTMLElement>('.mf-banks')?.dataset.mfBank;
   return bk !== undefined && viewKeyClick(e, from, +bk);
